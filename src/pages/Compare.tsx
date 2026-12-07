@@ -1,0 +1,10 @@
+import { useMemo, useState } from 'react';
+import { ArrowLeftRight, Check, Minus } from 'lucide-react';
+import { events } from '../data/events';
+export default function Compare() {
+ const [name,setName]=useState('A is for Anatomy');
+ const names=Array.from(new Set(events.map(e=>e.name))).filter(n=>events.some(e=>e.name===n&&e.year===2026)&&events.some(e=>e.name===n&&e.year===2027)).sort();
+ const a=useMemo(()=>events.find(e=>e.name===name&&e.year===2026),[name]);
+ const b=useMemo(()=>events.find(e=>e.name===name&&e.year===2027),[name]);
+ return <div className="page container"><div className="page-intro"><div className="eyebrow">EDITION COMPARISON</div><h1>See what<br/><em>changed.</em></h1><p>Compare the same event across the two supplied collections. A comparison is available only when both PDFs contain that event name.</p></div><div className="compare-picker"><label>SELECT A SHARED EVENT<select value={name} onChange={e=>setName(e.target.value)}>{names.map(n=><option key={n}>{n}</option>)}</select></label><span><ArrowLeftRight size={18}/> 2026 vs 2027</span></div>{a&&b?<div className="compare-grid"><article className="compare-card"><div className="compare-year">2026 · WOSO COLLECTION</div><h2>{a.name}</h2><p>{a.summary}</p><h4>Topics in supplied sheet</h4><ul>{a.topics.map(t=><li key={t}><Check size={15}/>{t}</li>)}</ul><small>Source pages: {a.pageRange}</small></article><article className="compare-card current"><div className="compare-year">2027 · ELEMENTARY COLLECTION</div><h2>{b.name}</h2><p>{b.summary}</p><h4>Topics in supplied sheet</h4><ul>{b.topics.map(t=><li key={t}><Check size={15}/>{t}</li>)}</ul><small>Source pages: {b.pageRange}</small></article></div>:<div className="notice"><Minus size={18}/><p>This event does not have a version in both supplied collections.</p></div>}<div className="notice"><ShieldCheck size={18}/><p>This is a source-based side-by-side view, not an official interpretation of rule changes. Confirm each edition with its event supervisor.</p></div></div>;
+}
